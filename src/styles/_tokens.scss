@@ -1,0 +1,21 @@
+$color-bg: #080b12;
+$color-surface: #111722;
+$color-surface-raised: #182131;
+$color-border: #2b374a;
+$color-text: #f5f7fa;
+$color-muted: #aeb9c9;
+$color-accent: #55e6a5;
+$color-accent-strong: #28c985;
+$color-danger: #ff7785;
+$color-danger-bg: #301820;
+$shadow-lg: 0 24px 70px rgb(0 0 0 / 35%);
+$radius-sm: 0.5rem;
+$radius-md: 0.875rem;
+$radius-lg: 1.5rem;
+$content-width: 72rem;
+$transition: 160ms ease;
+
+@mixin focus-ring {
+  outline: 3px solid color-mix(in srgb, $color-accent 65%, white);
+  outline-offset: 3px;
+}

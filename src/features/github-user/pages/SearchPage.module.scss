@@ -1,0 +1,124 @@
+@use '../../../styles/tokens' as *;
+
+.page {
+  display: grid;
+  min-height: calc(100vh - 4.5rem);
+  align-content: center;
+  gap: 3rem;
+}
+
+.hero {
+  max-width: 56rem;
+}
+
+.eyebrow,
+.hint {
+  color: $color-accent;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  max-width: 13ch;
+  margin-block: 0.65rem 1.25rem;
+  font-size: clamp(2.8rem, 9vw, 6.7rem);
+  line-height: 0.94;
+  letter-spacing: -0.07em;
+}
+
+.lead {
+  max-width: 43rem;
+  color: $color-muted;
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  line-height: 1.65;
+}
+
+.form {
+  margin-top: 2.25rem;
+
+  > label {
+    display: block;
+    margin-bottom: 0.6rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+}
+
+.searchControl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  background: $color-surface;
+  box-shadow: $shadow-lg;
+
+  &:focus-within {
+    border-color: $color-accent;
+  }
+
+  > span {
+    padding-left: 1rem;
+    color: $color-accent;
+    font-weight: 800;
+  }
+
+  input {
+    min-width: 0;
+    height: 3.75rem;
+    border: 0;
+    outline: 0;
+    color: $color-text;
+    background: transparent;
+    font-size: 1.05rem;
+  }
+
+  button {
+    grid-column: 1 / -1;
+    min-height: 3.35rem;
+    border: 0;
+    color: #06130d;
+    background: $color-accent;
+    font-weight: 850;
+
+    &:hover { background: $color-accent-strong; }
+  }
+}
+
+.hint,
+.error {
+  margin-top: 0.7rem;
+  font-size: 0.78rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.error { color: $color-danger; }
+
+.note {
+  display: grid;
+  max-width: 44rem;
+  gap: 0.3rem;
+  padding-left: 1rem;
+  border-left: 2px solid $color-accent;
+
+  span {
+    color: $color-muted;
+    line-height: 1.5;
+  }
+}
+
+@media (min-width: 42rem) {
+  .searchControl {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+
+    button {
+      grid-column: auto;
+      align-self: stretch;
+      padding-inline: 1.5rem;
+    }
+  }
+}
