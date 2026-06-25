@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ErrorFeedback, Feedback } from '../../../components/Feedback/Feedback'
-import { NetworkStatusFeedback } from '../components/NetworkStatusFeedback'
 import { RepositoryCard } from '../components/RepositoryCard'
 import { RepositoryFilters } from '../components/RepositoryFilters'
 import { RepositoryPagination } from '../components/RepositoryPagination'
@@ -16,6 +15,13 @@ import { useGithubUser } from '../hooks/use-github-user'
 import styles from './UserResultsPage.module.scss'
 
 const REPOSITORIES_PER_PAGE = 6
+
+function formatCachedAt(value: string) {
+  return new Intl.DateTimeFormat('pt-BR', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(new Date(value))
+}
 
 export function UserResultsPage() {
   const { username = '' } = useParams()
@@ -61,7 +67,7 @@ export function UserResultsPage() {
   }
 
   if (state.status === 'loading') {
-    return <main className="page page--narrow"><NetworkStatusFeedback /><Feedback busy title="Buscando perfil" message="Carregando o perfil e todos os repositórios públicos…" /></main>
+    return <main className="page page--narrow"><Feedback busy title="Buscando perfil" message="Carregando o perfil e todos os repositórios públicos…" /></main>
   }
 
   if (state.status === 'error' && state.error) {
@@ -76,6 +82,12 @@ export function UserResultsPage() {
   return (
     <main className="page">
       <Link className={styles.back} to="/">← Nova busca</Link>
+      {state.data.cache && (
+        <Feedback
+          title="Dados offline"
+          message={`Exibindo uma versão salva neste navegador em ${formatCachedAt(state.data.cache.cachedAt)}.`}
+        />
+      )}
       <UserProfile user={user} totalStars={totalStars} />
       <section className={styles.repositories} aria-labelledby="repositories-title">
         <div className={styles.heading}>

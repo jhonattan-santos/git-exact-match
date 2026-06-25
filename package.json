@@ -19,6 +19,7 @@
     "test:e2e": "start-server-and-test dev:e2e http://127.0.0.1:5173 cy:run"
   },
   "dependencies": {
+    "idb": "^8.0.3",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.0",

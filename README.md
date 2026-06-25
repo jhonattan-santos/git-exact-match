@@ -25,12 +25,15 @@ Relatórios disponíveis para conferência:
 - ordenação por nome ou estrelas, crescente e decrescente;
 - filtros persistidos na query string;
 - detalhe de repositório em rota própria, inclusive após refresh;
+- cache offline local para perfis e repositórios já carregados por completo;
+- indicador global de status online/offline no cabeçalho;
 - feedback específico para loading, `404`, rate limit, rede, lista vazia e filtro sem resultados.
 
 ## Stack
 
 - React 19, TypeScript 6 e Vite 8;
 - React Router 7;
+- IndexedDB com `idb`;
 - Sass Modules;
 - Vitest e React Testing Library;
 - Cypress;
@@ -77,14 +80,27 @@ src/
     api/                contratos e cliente da GitHub REST API
     components/         perfil, filtros e cards
     domain/             validação, filtro e ordenação puros
-    hooks/              ciclo de vida das consultas e cancelamento
+    hooks/              ciclo de vida das consultas, cache e cancelamento
     pages/              busca, resultados e detalhe
+  hooks/                estado compartilhado do navegador
   styles/               reset, tokens e estilos globais
   test/                 setup e fixtures
 cypress/e2e/            jornadas completas com API interceptada
 ```
 
-As páginas consomem hooks que isolam o estado remoto. O cliente usa `fetch` e `AbortController`; ao mudar de rota ou desmontar uma página, a consulta anterior é cancelada. Filtros e ordenação são derivados de uma coleção imutável, sem estado global.
+As páginas consomem hooks que isolam o estado remoto. O cliente usa `fetch` e `AbortController`; ao mudar de rota ou desmontar uma página, a consulta anterior é cancelada. Filtros e ordenação são derivados de uma coleção imutável, sem estado global. O cabeçalho observa eventos `online` e `offline` do navegador para indicar conectividade.
+
+## Cache offline
+
+O cache local usa IndexedDB via `idb` e fica no banco `git-exact-match`, object store `github-user-cache`. Cada registro é indexado pelo username normalizado e contém:
+
+- dados públicos do usuário;
+- coleção completa de repositórios públicos;
+- data de gravação (`cachedAt`).
+
+O app grava o cache somente depois que o perfil e todos os repositórios públicos são carregados com sucesso. Isso preserva a regra de que totais, filtros, ordenação e paginação sempre derivam de uma coleção completa. Quando uma busca falha por conectividade, o app tenta recuperar o snapshot local daquele usuário. Se existir, a página de resultados e a rota de detalhe podem renderizar os dados salvos com o aviso **Dados offline**; se não existir, o erro de rede continua sendo exibido.
+
+O cache é por origem do navegador. Dados salvos em `http://localhost:5173` não aparecem em `https://gitem.jhonattansantos.dev`, e o inverso também é verdadeiro. Limpar dados do site no navegador remove os snapshots.
 
 Mais contexto está em [DECISIONS.md](DECISIONS.md).
 
@@ -118,7 +134,7 @@ Consultas sem autenticação estão sujeitas ao limite primário de 60 requisiç
 
 ## Estratégia de testes
 
-Os testes unitários cobrem validação, imutabilidade, filtros, ordenações, empate, paginação, rate limit, cancelamento, busca por botão/Enter, query string e estados de tela. O Cypress intercepta a API para validar busca, filtros, detalhes, refresh, `404`, erro de rede e viewport mobile sem depender de dados externos.
+Os testes unitários cobrem validação, imutabilidade, filtros, ordenações, empate, paginação, rate limit, cancelamento, cache offline, busca por botão/Enter, query string e estados de tela. O Cypress intercepta a API para validar busca, filtros, detalhes, refresh, `404`, erro de rede e viewport mobile sem depender de dados externos.
 
 ## Publicação na AWS
 
@@ -138,4 +154,4 @@ Os templates CloudFormation versionados criam a hospedagem e uma role de deploy 
 
 - a API anônima possui rate limit baixo e não acessa repositórios privados;
 - perfis com muitos repositórios demandam várias chamadas sequenciais;
-- não há cache offline nem persistente.
+- o cache offline é local ao navegador e não sincroniza entre dispositivos.

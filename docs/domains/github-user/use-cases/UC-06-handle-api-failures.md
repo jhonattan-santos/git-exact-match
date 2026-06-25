@@ -10,8 +10,9 @@ Give actionable, non-misleading feedback when a request cannot complete.
 |---|---|
 | HTTP 404 | User or repository not found |
 | HTTP 403 with no remaining quota, or 429 | Rate limit, including reset time when available |
-| Fetch/network failure | Connectivity feedback |
-| Browser goes offline while loading | Immediate offline alert until the browser reports connectivity again |
+| Fetch/network failure with cached complete user data | Offline cached profile, repositories, or repository detail |
+| Fetch/network failure without cached complete user data | Connectivity feedback |
+| Browser connectivity changes | Global online/offline status in the header |
 | Other non-success HTTP | Generic API failure |
 | Abort signal | No stale error rendered |
 
@@ -19,7 +20,8 @@ Give actionable, non-misleading feedback when a request cannot complete.
 
 - Errors are classified in the API boundary.
 - Error feedback is announced and offers a navigation path.
-- Offline alerts appear during an active load as soon as the browser reports `offline` and disappear when it reports `online`.
+- The header reflects browser online/offline status changes.
+- Cached offline data is announced and never comes from a partial repository collection.
 - Failed pagination never renders partial totals or filters.
 - A canceled request cannot overwrite a later route result.
 
