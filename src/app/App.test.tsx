@@ -56,6 +56,25 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: 'alpha' })).toBeInTheDocument()
   })
 
+  it('exibe seis repositórios por página', async () => {
+    const user = userEvent.setup()
+    mockedGetRepositories.mockResolvedValue(
+      Array.from({ length: 7 }, (_, index) => repositoryFixture({
+        id: index + 1,
+        name: `repo-${index + 1}`,
+        stars: 7 - index,
+      })),
+    )
+    render(<MemoryRouter initialEntries={['/users/octocat']}><App /></MemoryRouter>)
+
+    expect(await screen.findByRole('link', { name: 'repo-6' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'repo-7' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Próxima →' }))
+    expect(screen.getByRole('link', { name: 'repo-7' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'repo-1' })).not.toBeInTheDocument()
+    expect(screen.getByText(/Página/)).toHaveTextContent('Página 2 de 2')
+  })
+
   it('mostra loading e usuário inexistente', async () => {
     mockedGetUser.mockRejectedValue(new GithubApiError('not-found', 'not found', 404))
     render(<MemoryRouter initialEntries={['/users/missing']}><App /></MemoryRouter>)

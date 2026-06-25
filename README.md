@@ -6,13 +6,14 @@ Aplicação React para buscar perfis públicos do GitHub, explorar todos os seus
 
 ## Aplicação pública
 
-A URL de produção será adicionada aqui após a conexão deste repositório com a Vercel.
+A URL de produção será adicionada aqui após a criação da infraestrutura AWS. A primeira publicação pode usar o domínio padrão da distribuição CloudFront; domínio próprio será uma evolução opcional.
 
 ## Funcionalidades
 
 - busca por username, com validação antes da chamada;
 - perfil com nome, bio, localização, seguidores, seguindo, imagem e total de estrelas;
 - carregamento paginado de todos os repositórios públicos;
+- paginação visual com seis repositórios por página;
 - filtro por nome e quantidade mínima de estrelas;
 - ordenação por nome ou estrelas, crescente e decrescente;
 - filtros persistidos na query string;
@@ -26,7 +27,9 @@ A URL de produção será adicionada aqui após a conexão deste repositório co
 - Sass Modules;
 - Vitest e React Testing Library;
 - Cypress;
-- Vercel para hospedagem estática.
+- Amazon S3 e CloudFront para hospedagem estática.
+
+A página inicial utiliza a ilustração **Code Thinking**, do [unDraw](https://undraw.co/illustrations), com a cor principal adaptada aos tokens visuais do projeto.
 
 ## Executando localmente
 
@@ -74,6 +77,19 @@ As páginas consomem hooks que isolam o estado remoto. O cliente usa `fetch` e `
 
 Mais contexto está em [DECISIONS.md](DECISIONS.md).
 
+## Colaboração no VS Code e com Codex
+
+O repositório inclui configuração compartilhada para reduzir diferenças entre ambientes:
+
+- `AGENTS.md` define regras globais, comandos obrigatórios e Definition of Done;
+- `src/features/github-user/AGENTS.md` protege invariantes específicos do domínio;
+- `.agents/skills/validate-domain-change` orienta a validação por Use Cases e pode ser chamado com `$validate-domain-change`;
+- `.vscode/extensions.json` recomenda Codex, Oxc, Vitest Explorer e preview Mermaid;
+- `.vscode/tasks.json` expõe desenvolvimento e quality gates pela paleta **Tasks: Run Task**;
+- `.editorconfig` padroniza charset, final de linha e indentação.
+
+Os contratos funcionais vivem em `docs/domains/github-user`, e a relação entre UCs e testes fica em `docs/quality/traceability.md`. Mudanças observáveis devem atualizar implementação, critérios de aceitação, testes e rastreabilidade no mesmo PR.
+
 ## API, paginação e limites
 
 A aplicação usa apenas endpoints públicos da GitHub REST API e não inclui token no bundle. Cada página solicita até 100 repositórios e continua até receber uma página incompleta. Se qualquer página falhar, o conjunto inteiro é descartado para não apresentar filtros ou totais incorretos.
@@ -93,18 +109,24 @@ Consultas sem autenticação estão sujeitas ao limite primário de 60 requisiç
 
 Os testes unitários cobrem validação, imutabilidade, filtros, ordenações, empate, paginação, rate limit, cancelamento, busca por botão/Enter, query string e estados de tela. O Cypress intercepta a API para validar busca, filtros, detalhes, refresh, `404`, erro de rede e viewport mobile sem depender de dados externos.
 
-## Publicação na Vercel
+## Publicação na AWS
 
-1. importe este repositório pelo dashboard da Vercel;
-2. mantenha o preset Vite, o comando `npm run build` e a saída `dist`;
-3. publique a branch `main` como produção;
-4. confirme acesso direto a `/`, `/users/:username` e `/users/:username/repos/:repository`.
+A arquitetura detalhada, incluindo os diagramas Mermaid e os limites de segurança, está em [docs/architecture/aws-static-hosting.md](docs/architecture/aws-static-hosting.md). O procedimento de bootstrap e a configuração do GitHub estão em [infra/README.md](infra/README.md).
 
-O `vercel.json` reescreve rotas da SPA para `index.html`. A integração Git da Vercel cria previews para pull requests e uma nova produção a cada atualização da branch principal.
+- **S3:** armazena somente os arquivos gerados em `dist/`, com acesso público bloqueado.
+- **CloudFront:** fornece CDN, HTTPS e acesso ao bucket por Origin Access Control, mecanismo recomendado pela AWS.
+- **Fallback da SPA:** respostas `403` e `404` para rotas sem arquivo físico retornam `/index.html` com status `200`, permitindo refresh nas rotas do React Router.
+- **GitHub Actions:** executa lint, testes e build; depois usa OIDC para assumir uma role IAM, sincronizar `dist/` com o bucket e invalidar o cache do CloudFront.
+- **Route 53 e ACM:** entram apenas com domínio próprio. O certificado público do ACM deve ser criado em `us-east-1` para uso no CloudFront.
+
+O primeiro endereço público pode ser o domínio `*.cloudfront.net`, evitando a compra imediata de um domínio. O Route 53 não é inteiramente gratuito: uma zona pública possui cobrança mensal e o registro de domínio é anual, conforme a [tabela oficial de preços](https://aws.amazon.com/route53/pricing/).
+
+Os templates CloudFormation versionados criam a hospedagem e uma role de deploy com privilégio mínimo. O workflow `.github/workflows/ci-deploy.yml` publica somente depois que lint, testes, build e Cypress passam. Nenhuma access key da AWS deve ser criada no GitHub: a autenticação usa OIDC e credenciais temporárias.
 
 ## Limitações e próximos passos
 
 - a API anônima possui rate limit baixo e não acessa repositórios privados;
 - perfis com muitos repositórios demandam várias chamadas sequenciais;
 - não há cache offline nem persistente;
-- uma evolução segura seria adicionar um BFF com cache, autenticação protegida, observabilidade de Web Vitals e monitoramento de erros.
+- a infraestrutura AWS ainda não está provisionada;
+- uma evolução segura seria adicionar domínio próprio, BFF com cache, autenticação protegida, observabilidade de Web Vitals e monitoramento de erros.

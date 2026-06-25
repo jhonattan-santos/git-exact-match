@@ -1,0 +1,4 @@
+interface:
+  display_name: "Validate Domain Change"
+  short_description: "Validate changes against domain use cases"
+  default_prompt: "Use $validate-domain-change to assess this change against the domain use cases and run the required checks."

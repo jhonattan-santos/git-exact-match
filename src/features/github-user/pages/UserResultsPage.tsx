@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ErrorFeedback, Feedback } from '../../../components/Feedback/Feedback'
 import { RepositoryCard } from '../components/RepositoryCard'
 import { RepositoryFilters } from '../components/RepositoryFilters'
+import { RepositoryPagination } from '../components/RepositoryPagination'
 import { UserProfile } from '../components/UserProfile'
 import {
   DEFAULT_SORT,
@@ -12,6 +13,8 @@ import {
 } from '../domain/repository-filters'
 import { useGithubUser } from '../hooks/use-github-user'
 import styles from './UserResultsPage.module.scss'
+
+const REPOSITORIES_PER_PAGE = 6
 
 export function UserResultsPage() {
   const { username = '' } = useParams()
@@ -26,6 +29,7 @@ export function UserResultsPage() {
   function updateFilter(key: string, value: string, defaultValue = '') {
     setSearchParams((current) => {
       const next = new URLSearchParams(current)
+      next.delete('page')
       if (value === defaultValue) next.delete(key)
       else next.set(key, value)
       return next
@@ -36,6 +40,24 @@ export function UserResultsPage() {
     () => filterAndSortRepositories(state.data?.repositories ?? [], nameFilter, minimumStars, sort),
     [state.data?.repositories, nameFilter, minimumStars, sort],
   )
+
+  const requestedPage = Number(searchParams.get('page') ?? 1)
+  const safeRequestedPage = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
+  const totalPages = Math.max(1, Math.ceil(visibleRepositories.length / REPOSITORIES_PER_PAGE))
+  const currentPage = Math.min(safeRequestedPage, totalPages)
+  const paginatedRepositories = visibleRepositories.slice(
+    (currentPage - 1) * REPOSITORIES_PER_PAGE,
+    currentPage * REPOSITORIES_PER_PAGE,
+  )
+
+  function changePage(page: number) {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+      if (page <= 1) next.delete('page')
+      else next.set('page', String(page))
+      return next
+    }, { replace: true })
+  }
 
   if (state.status === 'loading') {
     return <main className="page page--narrow"><Feedback busy title="Buscando perfil" message="Carregando o perfil e todos os repositórios públicos…" /></main>
@@ -79,9 +101,14 @@ export function UserResultsPage() {
           <Feedback title="Nenhum resultado" message="Ajuste ou limpe os filtros para ver outros repositórios." />
         ) : (
           <div className={styles.grid}>
-            {visibleRepositories.map((repository) => <RepositoryCard key={repository.id} repository={repository} username={user.login} />)}
+            {paginatedRepositories.map((repository) => <RepositoryCard key={repository.id} repository={repository} username={user.login} />)}
           </div>
         )}
+        <RepositoryPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={changePage}
+        />
       </section>
     </main>
   )

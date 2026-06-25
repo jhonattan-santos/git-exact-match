@@ -7,8 +7,28 @@
   gap: 3rem;
 }
 
+.heroLayout {
+  display: grid;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
 .hero {
   max-width: 56rem;
+}
+
+.illustration {
+  width: min(100%, 36rem);
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid rgb(85 230 165 / 18%);
+  border-radius: $radius-lg;
+  background: linear-gradient(145deg, rgb(85 230 165 / 8%), rgb(17 23 34 / 45%));
+
+  img {
+    width: 100%;
+    height: auto;
+  }
 }
 
 .eyebrow,
@@ -120,5 +140,15 @@
       align-self: stretch;
       padding-inline: 1.5rem;
     }
+  }
+}
+
+@media (min-width: 68rem) {
+  .heroLayout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 0.65fr);
+  }
+
+  .hero h1 {
+    font-size: clamp(3.6rem, 6.2vw, 6.7rem);
   }
 }
