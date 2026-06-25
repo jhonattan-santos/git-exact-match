@@ -6,7 +6,7 @@ Aplicação React para buscar perfis públicos do GitHub, explorar todos os seus
 
 ## Aplicação pública
 
-A URL de produção será adicionada aqui após a criação da infraestrutura AWS. A primeira publicação pode usar o domínio padrão da distribuição CloudFront; domínio próprio será uma evolução opcional.
+A aplicação está publicada em [https://gitem.jhonattansantos.dev](https://gitem.jhonattansantos.dev).
 
 ## Funcionalidades
 
@@ -45,15 +45,19 @@ A aplicação estará disponível em `http://localhost:5173`.
 ### Comandos
 
 ```bash
-npm run dev            # servidor de desenvolvimento
-npm run lint           # análise estática
+npm run dev            # servidor Vite para desenvolvimento
+npm run dev:e2e        # servidor Vite fixo em 127.0.0.1:5173 para Cypress
+npm run lint           # análise estática com oxlint
 npm test               # testes unitários e de integração
 npm run test:watch     # testes em modo interativo
 npm run test:coverage  # relatório de cobertura
-npm run cy:open        # interface do Cypress
-npm run test:e2e       # servidor local + Cypress headless
+npm run cy:open        # interface interativa do Cypress
+npm run cy:run         # Cypress headless contra um servidor já disponível
+npm run test:e2e       # dev:e2e + Cypress headless
 npm run build          # checagem TypeScript e build de produção
 npm run preview        # visualização local do build
+npm run check          # lint + testes + build
+npm run check:all      # check + E2E
 ```
 
 ## Arquitetura
@@ -117,16 +121,14 @@ A arquitetura detalhada, incluindo os diagramas Mermaid e os limites de seguran�
 - **CloudFront:** fornece CDN, HTTPS e acesso ao bucket por Origin Access Control, mecanismo recomendado pela AWS.
 - **Fallback da SPA:** respostas `403` e `404` para rotas sem arquivo físico retornam `/index.html` com status `200`, permitindo refresh nas rotas do React Router.
 - **GitHub Actions:** executa lint, testes e build; depois usa OIDC para assumir uma role IAM, sincronizar `dist/` com o bucket e invalidar o cache do CloudFront.
-- **Route 53 e ACM:** entram apenas com domínio próprio. O certificado público do ACM deve ser criado em `us-east-1` para uso no CloudFront.
+- **Route 53 e ACM:** o domínio `gitem.jhonattansantos.dev` aponta para a distribuição CloudFront. O certificado público do ACM deve existir em `us-east-1` para uso no CloudFront.
 
-O primeiro endereço público pode ser o domínio `*.cloudfront.net`, evitando a compra imediata de um domínio. O Route 53 não é inteiramente gratuito: uma zona pública possui cobrança mensal e o registro de domínio é anual, conforme a [tabela oficial de preços](https://aws.amazon.com/route53/pricing/).
+O domínio público usa DNS personalizado sobre CloudFront. O Route 53 não é inteiramente gratuito: uma zona pública possui cobrança mensal e o registro de domínio é anual, conforme a [tabela oficial de preços](https://aws.amazon.com/route53/pricing/).
 
-Os templates CloudFormation versionados criam a hospedagem e uma role de deploy com privilégio mínimo. O workflow `.github/workflows/ci-deploy.yml` publica somente depois que lint, testes, build e Cypress passam. Nenhuma access key da AWS deve ser criada no GitHub: a autenticação usa OIDC e credenciais temporárias.
+Os templates CloudFormation versionados criam a hospedagem e uma role de deploy com privilégio mínimo. A infraestrutura de produção está ativa em `gitem.jhonattansantos.dev`. O workflow `.github/workflows/ci-deploy.yml` publica somente depois que lint, testes, build e Cypress passam. Nenhuma access key da AWS deve ser criada no GitHub: a autenticação usa OIDC e credenciais temporárias.
 
 ## Limitações e próximos passos
 
 - a API anônima possui rate limit baixo e não acessa repositórios privados;
 - perfis com muitos repositórios demandam várias chamadas sequenciais;
-- não há cache offline nem persistente;
-- a infraestrutura AWS ainda não está provisionada;
-- uma evolução segura seria adicionar domínio próprio, BFF com cache, autenticação protegida, observabilidade de Web Vitals e monitoramento de erros.
+- não há cache offline nem persistente.

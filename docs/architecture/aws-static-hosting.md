@@ -15,11 +15,11 @@ flowchart LR
     Role -->|s3:PutObject / DeleteObject| S3
     Role -->|CreateInvalidation| CF
 
-    R53[Route 53 opcional] -. DNS .-> CF
-    ACM[ACM opcional em us-east-1] -. certificado .-> CF
+    R53[DNS personalizado] -. gitem.jhonattansantos.dev .-> CF
+    ACM[ACM em us-east-1] -. certificado .-> CF
 ```
 
-O bucket não é um website público. O CloudFront lê os objetos por Origin Access Control (OAC), enquanto o bloqueio de acesso público do S3 permanece habilitado. Nesta primeira versão, a URL pública é o domínio padrão `*.cloudfront.net`.
+O bucket não é um website público. O CloudFront lê os objetos por Origin Access Control (OAC), enquanto o bloqueio de acesso público do S3 permanece habilitado. A URL pública canônica é `https://gitem.jhonattansantos.dev`.
 
 ## Fluxo de entrega
 
@@ -65,9 +65,8 @@ sequenceDiagram
 - A região operacional sugerida é `us-east-1`; o CloudFront é global, mas a stack e o bucket ficam nessa região.
 - `index.html` recebe `no-cache`; assets versionados recebem cache imutável de um ano.
 - Erros `403` e `404` do origin retornam `/index.html` para suportar acesso direto às rotas do React Router.
-- Route 53 e ACM ficam fora do primeiro deploy. Ao adicionar domínio próprio, o certificado do CloudFront deve existir em `us-east-1`.
+- O domínio `gitem.jhonattansantos.dev` deve estar cadastrado como alternate domain name da distribuição. O certificado do CloudFront deve existir no ACM em `us-east-1`.
 
 ## Riscos e custo
 
 S3 e CloudFront são serviços cobrados por uso e podem ter franquias ou créditos aplicáveis à conta. O template usa `PriceClass_100` para limitar a distribuição às regiões de menor custo, mas isso não constitui garantia de custo zero. Antes do primeiro deploy, configure MFA, alertas de Free Tier e um AWS Budget.
-

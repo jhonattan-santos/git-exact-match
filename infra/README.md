@@ -86,7 +86,7 @@ Em **Settings → Environments**, crie o environment `production`, restrinja dep
 | `AWS_ROLE_ARN` | output `GitHubDeployRoleArn` da segunda stack |
 | `AWS_S3_BUCKET` | output `SiteBucketName` da primeira stack |
 | `AWS_CLOUDFRONT_DISTRIBUTION_ID` | output correspondente da primeira stack |
-| `AWS_PUBLIC_URL` | output `PublicUrl` da primeira stack |
+| `AWS_PUBLIC_URL` | `https://gitem.jhonattansantos.dev` |
 
 Esses identificadores não são segredos. Não crie secrets `AWS_ACCESS_KEY_ID` nem `AWS_SECRET_ACCESS_KEY`. O workflow `.github/workflows/ci-deploy.yml` solicita `id-token: write` e troca o token do GitHub por uma sessão AWS temporária.
 
@@ -101,6 +101,17 @@ Depois do workflow verde:
 - teste desktop e viewport mobile;
 - confirme no S3 que o bucket continua sem acesso público;
 - confirme no histórico da role que a sessão foi assumida pelo GitHub OIDC.
+
+## Domínio personalizado
+
+O domínio público de produção é `gitem.jhonattansantos.dev`. Para que ele funcione no CloudFront:
+
+- o certificado público do ACM deve cobrir `gitem.jhonattansantos.dev` e estar em `us-east-1`;
+- a distribuição CloudFront deve listar `gitem.jhonattansantos.dev` em **Alternate domain names (CNAMEs)**;
+- o DNS deve apontar `gitem.jhonattansantos.dev` para o domínio da distribuição CloudFront;
+- a variável `AWS_PUBLIC_URL` do environment `production` deve usar `https://gitem.jhonattansantos.dev`.
+
+Se o DNS for apontado antes de o alias e o certificado estarem ativos na distribuição, o CloudFront pode responder `403 Bad request` para o host personalizado.
 
 ## Remoção
 
