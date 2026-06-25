@@ -1,3 +1,4 @@
+import { addReactError } from '@datadog/browser-rum-react';
 import type { GithubApiError } from '../../features/github-user/api/github-api'
 import styles from './Feedback.module.scss'
 
@@ -6,6 +7,10 @@ interface FeedbackProps {
   message: string
   tone?: 'neutral' | 'error'
   busy?: boolean
+}
+
+interface CustomErrorInfo extends React.ErrorInfo {
+  source?: string;
 }
 
 export function Feedback({ title, message, tone = 'neutral', busy = false }: FeedbackProps) {
@@ -40,6 +45,9 @@ export function ErrorFeedback({ error, subject = 'este conteúdo' }: { error: Gi
   if (error.kind === 'network') {
     return <Feedback tone="error" title="Sem conexão" message="Verifique sua internet e tente novamente." />
   }
+
+  const customErrorInfo: CustomErrorInfo = { source: 'ErrorFeedback' };
+  addReactError(error, customErrorInfo);
 
   return <Feedback tone="error" title="Algo deu errado" message="A API não conseguiu concluir a consulta. Tente novamente." />
 }

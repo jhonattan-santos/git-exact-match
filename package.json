@@ -19,6 +19,8 @@
     "test:e2e": "start-server-and-test dev:e2e http://127.0.0.1:5173 cy:run"
   },
   "dependencies": {
+    "@datadog/browser-rum": "^7.4.0",
+    "@datadog/browser-rum-react": "^7.4.0",
     "idb": "^8.0.3",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
