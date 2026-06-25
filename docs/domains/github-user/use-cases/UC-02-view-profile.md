@@ -16,12 +16,14 @@ Present public profile information, total stars, and the complete repository col
 
 - A user with no public repositories receives an explicit empty state.
 - Any repository page failure rejects the complete collection and follows UC-06.
+- If a previous complete result exists locally and the network cannot be reached, cached user data can be displayed with an explicit offline notice.
 
 ## Acceptance criteria
 
 - Name, username, bio, location, avatar, followers, following, repository count, and stars are represented.
 - Loading is visible while profile or repository collection is incomplete.
 - The original repository collection remains available for derived operations.
+- Cached data preserves the complete collection contract and is identified as offline data.
 
 ## Tests
 

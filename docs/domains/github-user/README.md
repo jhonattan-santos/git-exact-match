@@ -13,6 +13,7 @@ Allow a visitor to find a public GitHub user, understand the profile, explore th
 
 - **API page:** one GitHub request containing at most 100 repositories.
 - **Complete collection:** all successfully fetched public repositories for a user.
+- **Cached user data:** a previously fetched complete profile and repository collection stored in browser IndexedDB.
 - **UI page:** six repositories derived from the filtered and sorted complete collection.
 - **Total stars:** sum of `stargazers_count` over the complete collection.
 
@@ -32,4 +33,5 @@ Allow a visitor to find a public GitHub user, understand the profile, explore th
 - User-controlled route values are encoded before API calls and navigation.
 - Stale or aborted responses never replace current route data.
 - Partial repository collections are not presented as complete.
+- Cached user data is written only after the complete repository collection is available.
 - Empty and error states remain distinguishable and announced accessibly.

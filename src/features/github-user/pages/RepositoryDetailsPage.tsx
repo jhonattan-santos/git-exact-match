@@ -1,8 +1,14 @@
 import { Link, useParams } from 'react-router-dom'
 import { ErrorFeedback, Feedback } from '../../../components/Feedback/Feedback'
-import { NetworkStatusFeedback } from '../components/NetworkStatusFeedback'
 import { useRepository } from '../hooks/use-repository'
 import styles from './RepositoryDetailsPage.module.scss'
+
+function formatCachedAt(value: string) {
+  return new Intl.DateTimeFormat('pt-BR', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(new Date(value))
+}
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' }).format(new Date(value))
@@ -13,7 +19,7 @@ export function RepositoryDetailsPage() {
   const state = useRepository(username, repository)
 
   if (state.status === 'loading') {
-    return <main className="page page--narrow"><NetworkStatusFeedback /><Feedback busy title="Carregando repositório" message="Consultando os detalhes mais recentes…" /></main>
+    return <main className="page page--narrow"><Feedback busy title="Carregando repositório" message="Consultando os detalhes mais recentes…" /></main>
   }
 
   if (state.status === 'error' && state.error) {
@@ -26,6 +32,12 @@ export function RepositoryDetailsPage() {
   return (
     <main className="page">
       <Link className={styles.back} to={`/users/${encodeURIComponent(username)}`}>← Voltar para @{username}</Link>
+      {state.cache && (
+        <Feedback
+          title="Dados offline"
+          message={`Exibindo este repositório a partir de uma versão salva neste navegador em ${formatCachedAt(state.cache.cachedAt)}.`}
+        />
+      )}
       <article className={styles.details}>
         <p className={styles.eyebrow}>Repositório público</p>
         <div className={styles.titleRow}>
