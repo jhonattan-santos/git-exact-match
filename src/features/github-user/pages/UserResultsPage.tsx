@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ErrorFeedback, Feedback } from '../../../components/Feedback/Feedback'
+import { NetworkStatusFeedback } from '../components/NetworkStatusFeedback'
 import { RepositoryCard } from '../components/RepositoryCard'
 import { RepositoryFilters } from '../components/RepositoryFilters'
 import { RepositoryPagination } from '../components/RepositoryPagination'
@@ -60,7 +61,7 @@ export function UserResultsPage() {
   }
 
   if (state.status === 'loading') {
-    return <main className="page page--narrow"><Feedback busy title="Buscando perfil" message="Carregando o perfil e todos os repositórios públicos…" /></main>
+    return <main className="page page--narrow"><NetworkStatusFeedback /><Feedback busy title="Buscando perfil" message="Carregando o perfil e todos os repositórios públicos…" /></main>
   }
 
   if (state.status === 'error' && state.error) {
