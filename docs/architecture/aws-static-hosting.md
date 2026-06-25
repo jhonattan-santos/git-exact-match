@@ -3,20 +3,50 @@
 ## Visão geral
 
 ```mermaid
-flowchart LR
-    Visitor[Pessoa usuária] -->|HTTPS| CF[Amazon CloudFront]
-    CF -->|Origin Access Control| S3[(Amazon S3 privado)]
+flowchart TB
+    subgraph PublicAccess["Acesso público"]
+        direction TB
+        Visitor["Pessoa usuária"]
+        DNS["DNS personalizado<br/>gitem.jhonattansantos.dev"]
+        CF["Amazon CloudFront<br/>HTTPS + CDN + SPA fallback"]
+        ACM["ACM us-east-1<br/>certificado TLS"]
 
-    Developer[Pessoa desenvolvedora] -->|pull request / merge| GH[GitHub]
-    GH --> Actions[GitHub Actions]
-    Actions -->|lint, testes e build| Artifact[Artefato dist/]
-    Actions -->|OIDC: credencial temporária| STS[AWS STS]
-    STS -->|assume role| Role[IAM role de deploy]
-    Role -->|s3:PutObject / DeleteObject| S3
-    Role -->|CreateInvalidation| CF
+        Visitor -->|HTTPS| DNS
+        DNS --> CF
+        ACM -.-> CF
+    end
 
-    R53[DNS personalizado] -. gitem.jhonattansantos.dev .-> CF
-    ACM[ACM em us-east-1] -. certificado .-> CF
+    subgraph Delivery["Entrega contínua"]
+        direction TB
+        Developer["Pessoa desenvolvedora"]
+        GH["GitHub"]
+        Actions["GitHub Actions<br/>lint + testes + build"]
+        Artifact["Artefato dist/"]
+
+        Developer -->|pull request / merge| GH
+        GH --> Actions
+        Actions --> Artifact
+    end
+
+    subgraph AWS["AWS production"]
+        direction TB
+        STS["AWS STS"]
+        Role["IAM role de deploy<br/>credenciais temporárias"]
+        S3[("S3 privado<br/>build estático")]
+
+        CF -->|Origin Access Control| S3
+        Actions -->|OIDC| STS
+        STS -->|assume role| Role
+        Role -->|s3 sync dist/| S3
+        Role -->|CloudFront invalidation| CF
+    end
+
+    classDef public fill:#e8f3ff,stroke:#2f6fad,color:#102033
+    classDef delivery fill:#eef8ed,stroke:#3f7f3f,color:#102033
+    classDef aws fill:#fff3df,stroke:#b56b00,color:#102033
+    class Visitor,DNS,CF,ACM public
+    class Developer,GH,Actions,Artifact delivery
+    class STS,Role,S3 aws
 ```
 
 O bucket não é um website público. O CloudFront lê os objetos por Origin Access Control (OAC), enquanto o bloqueio de acesso público do S3 permanece habilitado. A URL pública canônica é `https://gitem.jhonattansantos.dev`.
@@ -69,4 +99,4 @@ sequenceDiagram
 
 ## Riscos e custo
 
-S3 e CloudFront são serviços cobrados por uso e podem ter franquias ou créditos aplicáveis à conta. O template usa `PriceClass_100` para limitar a distribuição às regiões de menor custo, mas isso não constitui garantia de custo zero. Antes do primeiro deploy, configure MFA, alertas de Free Tier e um AWS Budget.
+S3 e CloudFront são serviços cobrados por uso e podem ter franquias ou créditos aplicáveis à conta. O template usa `PriceClass_100` para limitar a distribuição às regiões de menor custo, mas isso não constitui garantia de custo zero. A conta de produção possui um AWS Budget mensal de 5 USD com alerta por e-mail ao atingir esse limite.
