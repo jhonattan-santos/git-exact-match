@@ -15,7 +15,8 @@
     "test:coverage": "vitest run --coverage",
     "cy:open": "cypress open",
     "cy:run": "cypress run",
-    "test:e2e": "start-server-and-test dev http://127.0.0.1:5173 cy:run"
+    "dev:e2e": "vite --host 127.0.0.1 --strictPort",
+    "test:e2e": "start-server-and-test dev:e2e http://127.0.0.1:5173 cy:run"
   },
   "dependencies": {
     "react": "^19.2.7",
