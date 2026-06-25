@@ -1,4 +1,4 @@
-@use '../../../styles/tokens' as *;
+@use "../../../styles/tokens" as *;
 
 .filters {
   display: grid;
@@ -13,8 +13,13 @@
   display: grid;
   gap: 0.4rem;
 
-  label { color: $color-muted; font-size: 0.78rem; font-weight: 700; }
-  input, select {
+  label {
+    color: $color-muted;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  input,
+  select {
     width: 100%;
     height: 2.8rem;
     padding-inline: 0.75rem;
@@ -35,9 +40,14 @@
   background: transparent;
   font-weight: 700;
 
-  &:hover { border-color: $color-accent; }
+  &:hover {
+    border-color: $color-accent;
+  }
 }
 
 @media (min-width: 44rem) {
-  .filters { grid-template-columns: 2fr 1fr 1.2fr auto; align-items: end; }
+  .filters {
+    grid-template-columns: 2fr 1fr 1.2fr auto;
+    align-items: end;
+  }
 }

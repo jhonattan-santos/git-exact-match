@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { ErrorFeedback, Feedback } from '../../../components/Feedback/Feedback'
+import { NetworkStatusFeedback } from '../components/NetworkStatusFeedback'
 import { useRepository } from '../hooks/use-repository'
 import styles from './RepositoryDetailsPage.module.scss'
 
@@ -12,7 +13,7 @@ export function RepositoryDetailsPage() {
   const state = useRepository(username, repository)
 
   if (state.status === 'loading') {
-    return <main className="page page--narrow"><Feedback busy title="Carregando repositório" message="Consultando os detalhes mais recentes…" /></main>
+    return <main className="page page--narrow"><NetworkStatusFeedback /><Feedback busy title="Carregando repositório" message="Consultando os detalhes mais recentes…" /></main>
   }
 
   if (state.status === 'error' && state.error) {

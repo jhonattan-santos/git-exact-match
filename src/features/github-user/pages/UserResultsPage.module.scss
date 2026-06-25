@@ -1,12 +1,53 @@
-@use '../../../styles/tokens' as *;
+@use "../../../styles/tokens" as *;
 
-.back { display: inline-block; margin-bottom: 1.25rem; color: $color-muted; font-weight: 700; text-decoration: none; &:hover { color: $color-accent; } }
-.repositories { margin-top: clamp(2.5rem, 6vw, 5rem); }
-.heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
-.heading h2 { margin-top: 0.25rem; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.04em; }
-.heading > p { color: $color-muted; }
-.eyebrow { color: $color-accent; font-size: 0.73rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
-.grid { display: grid; gap: 1rem; margin-top: 1rem; }
+.back {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  color: $color-muted;
+  font-weight: 700;
+  text-decoration: none;
+  &:hover {
+    color: $color-accent;
+  }
+}
+.repositories {
+  margin-top: clamp(2.5rem, 6vw, 5rem);
+}
+.heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.heading h2 {
+  margin-top: 0.25rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  letter-spacing: -0.04em;
+}
+.heading > p {
+  color: $color-muted;
+}
+.eyebrow {
+  color: $color-accent;
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
 
-@media (min-width: 42rem) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 68rem) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 42rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 68rem) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

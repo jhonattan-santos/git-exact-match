@@ -1,5 +1,5 @@
 import { MemoryRouter } from 'react-router-dom'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getAllUserRepositories, getRepository, getUser, GithubApiError } from '../features/github-user/api/github-api'
@@ -15,8 +15,23 @@ const mockedGetUser = vi.mocked(getUser)
 const mockedGetRepositories = vi.mocked(getAllUserRepositories)
 const mockedGetRepository = vi.mocked(getRepository)
 
+let isOnline = true
+
+function createDeferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (reason?: unknown) => void
+  const promise = new Promise<T>((promiseResolve, promiseReject) => {
+    resolve = promiseResolve
+    reject = promiseReject
+  })
+
+  return { promise, resolve, reject }
+}
+
 beforeEach(() => {
   vi.clearAllMocks()
+  isOnline = true
+  vi.spyOn(window.navigator, 'onLine', 'get').mockImplementation(() => isOnline)
   mockedGetUser.mockResolvedValue(userFixture)
   mockedGetRepositories.mockResolvedValue([
     repositoryFixture({ id: 1, name: 'alpha', stars: 2 }),
@@ -87,6 +102,31 @@ describe('App', () => {
     mockedGetUser.mockRejectedValue(new GithubApiError('rate-limit', 'limited', 403))
     render(<MemoryRouter initialEntries={['/users/octocat']}><App /></MemoryRouter>)
     expect(await screen.findByText('Limite de consultas atingido')).toBeInTheDocument()
+  })
+
+  it('avisa imediatamente quando a conexão cai durante a busca', async () => {
+    const userRequest = createDeferred<typeof userFixture>()
+    const repositoriesRequest = createDeferred<ReturnType<typeof repositoryFixture>[]>()
+    mockedGetUser.mockReturnValue(userRequest.promise)
+    mockedGetRepositories.mockReturnValue(repositoriesRequest.promise)
+    render(<MemoryRouter initialEntries={['/users/octocat']}><App /></MemoryRouter>)
+
+    expect(screen.getByText('Buscando perfil')).toBeInTheDocument()
+    expect(screen.queryByText('Sua internet caiu durante a consulta. Assim que a conexão voltar, este aviso desaparece.')).not.toBeInTheDocument()
+
+    act(() => {
+      isOnline = false
+      window.dispatchEvent(new Event('offline'))
+    })
+    expect(await screen.findByRole('alert')).toHaveTextContent('Sua internet caiu durante a consulta')
+
+    act(() => {
+      isOnline = true
+      window.dispatchEvent(new Event('online'))
+    })
+    await waitFor(() => {
+      expect(screen.queryByText('Sua internet caiu durante a consulta. Assim que a conexão voltar, este aviso desaparece.')).not.toBeInTheDocument()
+    })
   })
 
   it('abre detalhes por URL direta', async () => {

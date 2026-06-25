@@ -9,7 +9,7 @@ Update this matrix whenever a Use Case, contract, or test file changes responsib
 | UC-03 Filter/sort | `repository-filters.test.ts` | `App.test.tsx` URL criteria | Main flow filters |
 | UC-04 UI pagination | — | `App.test.tsx` six per page | Add when pagination journey grows |
 | UC-05 Repository details | `github-api.test.ts` mapping/errors | `App.test.tsx` direct route | Details and refresh |
-| UC-06 Failure handling | `github-api.test.ts` error kinds | `App.test.tsx` not-found/rate-limit | Not-found and network |
+| UC-06 Failure handling | `github-api.test.ts` error kinds | `App.test.tsx` not-found/rate-limit/offline alert | Not-found and network |
 
 ## Change rule
 

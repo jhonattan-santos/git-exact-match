@@ -1,4 +1,4 @@
-@use '../../../styles/tokens' as *;
+@use "../../../styles/tokens" as *;
 
 .page {
   display: grid;
@@ -23,7 +23,12 @@
   padding: clamp(1rem, 3vw, 2rem);
   border: 1px solid rgb(85 230 165 / 18%);
   border-radius: $radius-lg;
-  background: linear-gradient(145deg, rgb(85 230 165 / 8%), rgb(17 23 34 / 45%));
+  background: linear-gradient(
+    145deg,
+    rgb(85 230 165 / 8%),
+    rgb(17 23 34 / 45%)
+  );
+  pointer-events: none;
 
   img {
     width: 100%;
@@ -104,7 +109,9 @@
     background: $color-accent;
     font-weight: 850;
 
-    &:hover { background: $color-accent-strong; }
+    &:hover {
+      background: $color-accent-strong;
+    }
   }
 }
 
@@ -116,7 +123,9 @@
   text-transform: none;
 }
 
-.error { color: $color-danger; }
+.error {
+  color: $color-danger;
+}
 
 .note {
   display: grid;
