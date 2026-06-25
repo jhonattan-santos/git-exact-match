@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "app: dev",
+      "type": "npm",
+      "script": "dev",
+      "problemMatcher": [],
+      "isBackground": true
+    },
+    {
+      "label": "quality: lint",
+      "type": "npm",
+      "script": "lint",
+      "problemMatcher": []
+    },
+    {
+      "label": "quality: unit tests",
+      "type": "npm",
+      "script": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "quality: build",
+      "type": "npm",
+      "script": "build",
+      "problemMatcher": ["$tsc"],
+      "group": "build"
+    },
+    {
+      "label": "quality: check",
+      "type": "npm",
+      "script": "check",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "quality: check all",
+      "type": "npm",
+      "script": "check:all",
+      "problemMatcher": [],
+      "group": "test"
+    }
+  ]
+}

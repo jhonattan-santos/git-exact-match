@@ -1,0 +1,23 @@
+@use '../../../styles/tokens' as *;
+
+.card {
+  display: flex;
+  min-height: 14rem;
+  flex-direction: column;
+  padding: 1.25rem;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  background: $color-surface;
+  transition: border-color $transition, transform $transition, background $transition;
+
+  &:hover { transform: translateY(-3px); border-color: rgb(85 230 165 / 50%); background: $color-surface-raised; }
+  h3 { margin-block: 1.1rem 0.65rem; font-size: 1.25rem; overflow-wrap: anywhere; }
+  h3 a { text-decoration-color: $color-accent; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  > p { flex: 1; color: $color-muted; line-height: 1.55; }
+}
+
+.topline,
+.footer { display: flex; justify-content: space-between; gap: 1rem; color: $color-muted; font-size: 0.75rem; }
+.topline span:last-child { color: #ffe177; }
+.footer { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid $color-border; }
+.archived { color: $color-danger; }

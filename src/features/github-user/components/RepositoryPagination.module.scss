@@ -1,0 +1,50 @@
+@use '../../../styles/tokens' as *;
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 3vw, 1.5rem);
+  margin-top: 1.5rem;
+
+  p {
+    color: $color-muted;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  strong {
+    color: $color-text;
+  }
+
+  button {
+    min-height: 2.75rem;
+    padding-inline: 0.9rem;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    color: $color-text;
+    background: $color-surface;
+    font-weight: 750;
+
+    &:hover:not(:disabled) {
+      border-color: $color-accent;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.4;
+    }
+  }
+}
+
+@media (max-width: 28rem) {
+  .pagination {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    p {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+  }
+}

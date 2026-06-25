@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "openai.chatgpt",
+    "oxc.oxc-vscode",
+    "vitest.explorer",
+    "bierner.markdown-mermaid"
+  ]
+}

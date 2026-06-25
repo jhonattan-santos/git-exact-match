@@ -1,0 +1,48 @@
+@use '../../styles/tokens' as *;
+
+.feedback {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.4rem;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  background: $color-surface;
+
+  h2 {
+    margin-bottom: 0.35rem;
+    font-size: 1.15rem;
+  }
+
+  p {
+    color: $color-muted;
+    line-height: 1.6;
+  }
+}
+
+.error {
+  border-color: rgb(255 119 133 / 35%);
+  background: $color-danger-bg;
+
+  h2 {
+    color: #ffb3bb;
+  }
+}
+
+.spinner {
+  flex: 0 0 auto;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 3px solid $color-border;
+  border-top-color: $color-accent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 1.5s; }
+}
