@@ -91,9 +91,9 @@ describe('fluxo principal', () => {
   })
 
   it('exibe falha de rede', () => {
-    cy.intercept('GET', 'https://api.github.com/users/octocat', { forceNetworkError: true })
-    cy.intercept('GET', 'https://api.github.com/users/octocat/repos?*', { forceNetworkError: true })
-    cy.visit('/users/octocat')
+    cy.intercept('GET', 'https://api.github.com/users/network-fail', { forceNetworkError: true })
+    cy.intercept('GET', 'https://api.github.com/users/network-fail/repos?*', { forceNetworkError: true })
+    cy.visit('/users/network-fail')
     cy.contains('Sem conexão').should('be.visible')
   })
 
