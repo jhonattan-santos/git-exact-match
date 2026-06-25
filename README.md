@@ -8,6 +8,13 @@ Aplicação React para buscar perfis públicos do GitHub, explorar todos os seus
 
 A aplicação está publicada em [https://gitem.jhonattansantos.dev](https://gitem.jhonattansantos.dev).
 
+### PageSpeed Insights
+
+Relatórios disponíveis para conferência:
+
+- [Desktop](https://pagespeed.web.dev/analysis/https-gitem-jhonattansantos-dev/zmegxtaun6?form_factor=desktop)
+- [Mobile](https://pagespeed.web.dev/analysis/https-gitem-jhonattansantos-dev/zmegxtaun6?form_factor=mobile)
+
 ## Funcionalidades
 
 - busca por username, com validação antes da chamada;
